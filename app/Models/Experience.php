@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
 class Experience extends Model
 {
+    use HasFactory;
+
     protected $fillable = ['title', 'company', 'period', 'description'];
 
     protected static function booted(): void

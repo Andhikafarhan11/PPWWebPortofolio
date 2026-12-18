@@ -15,6 +15,7 @@ class ProjectGalleryController extends Controller
             'images'   => 'required|array|max:10',
             'images.*' => 'required|image|mimes:jpg,jpeg,png,webp|max:4096|dimensions:min_width=400,min_height=300',
         ], [
+            'images.required'     => 'Pilih minimal 1 gambar untuk diunggah ke galeri.',
             'images.max'          => 'Maksimal hanya dapat mengunggah 10 gambar sekaligus.',
             'images.*.image'      => 'File yang diunggah harus berupa gambar (bukan dokumen/PDF).',
             'images.*.mimes'      => 'Format gambar galeri harus berupa: jpg, jpeg, png, atau webp.',
@@ -37,7 +38,9 @@ class ProjectGalleryController extends Controller
         abort_if($image->project_id !== $project->id, 404);
 
         // Hapus file fisik dari storage/app/public
-        Storage::disk('public')->delete($image->image);
+        if ($image->image && Storage::disk('public')->exists($image->image)) {
+            Storage::disk('public')->delete($image->image);
+        }
 
         // Hapus baris data dari database
         $image->delete();

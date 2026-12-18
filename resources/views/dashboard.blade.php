@@ -4,9 +4,14 @@
             <h2 class="h4 fw-semibold mb-0 text-dark">
                 {{ __('Dashboard') }}
             </h2>
-            <a href="{{ route('post.contacts.index') }}" class="btn btn-primary btn-sm">
-                Lihat Pesan Masuk ({{ $unreadMessages }} Belum Dibaca)
-            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('post.categories.index') }}" class="btn btn-outline-success btn-sm">
+                    Kelola Kategori
+                </a>
+                <a href="{{ route('post.contacts.index') }}" class="btn btn-primary btn-sm">
+                    Lihat Pesan Masuk ({{ $unreadMessages }} Belum Dibaca)
+                </a>
+            </div>
         </div>
     </x-slot>
 

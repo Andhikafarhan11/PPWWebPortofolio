@@ -1,36 +1,65 @@
-<nav style="background-color: #333; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
-    {{-- Menu Navigasi Kiri --}}
-    <div>
-        <a href="{{ route('home') }}" style="color: white; margin-right: 15px; text-decoration: none;">Home</a>
-        <a href="{{ route('about') }}" style="color: white; margin-right: 15px; text-decoration: none;">About</a>
-        <a href="{{ route('education') }}" style="color: white; margin-right: 15px; text-decoration: none;">Education</a>
-        <a href="{{ route('projects.index') }}" style="color: white; margin-right: 15px; text-decoration: none;">Projects</a>
-        <a href="{{ route('contact') }}" style="color: white; margin-right: 15px; text-decoration: none;">Contact</a>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ route('home') }}">Portofolio</a>
 
-        @auth
-            <a href="{{ route('post.dashboard') }}" style="color: white; margin-right: 15px; text-decoration: none;">Dashboard</a>
-            <a href="{{ route('post.contacts.index') }}" style="color: #38bdf8; margin-right: 15px; text-decoration: none; font-weight: bold;">Messages</a>
-            <a href="{{ url('/post/profile-saya') }}" style="color: white; text-decoration: none;">Profile Saya</a>
-        @endauth
-    </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-    {{-- Informasi User & Tombol Login/Logout Kanan --}}
-    <div style="display: flex; align-items: center; gap: 15px;">
-        @auth
-            <span style="color: #cbd5e1; font-size: 14px;">
-                Halo, <strong style="color: white;">{{ Auth::user()->name }}</strong>
-            </span>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            {{-- Menu Navigasi Kiri --}}
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('home') ? 'active fw-semibold' : '' }}" href="{{ route('home') }}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('projects.*') ? 'active fw-semibold' : '' }}" href="{{ route('projects.index') }}">Projects</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('about') ? 'active fw-semibold' : '' }}" href="{{ route('about') }}">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('education') ? 'active fw-semibold' : '' }}" href="{{ route('education') }}">Education</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('contact') ? 'active fw-semibold' : '' }}" href="{{ route('contact') }}">Contact</a>
+                </li>
 
-            <form action="{{ route('logout') }}" method="POST" style="margin: 0; display: inline;">
-                @csrf
-                <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 14px;">
-                    Logout
-                </button>
-            </form>
-        @else
-            <a href="{{ route('login') }}" style="background-color: #0d6efd; color: white; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-size: 14px;">
-                Login
-            </a>
-        @endauth
+                @auth
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('post.dashboard') || request()->routeIs('dashboard') ? 'active fw-semibold' : '' }}" href="{{ route('post.dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('post.categories.*') ? 'active fw-semibold' : '' }}" href="{{ route('post.categories.index') }}">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('post.contacts.*') ? 'active fw-semibold' : '' }}" href="{{ route('post.contacts.index') }}">Messages</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('post.profile.saya') ? 'active fw-semibold' : '' }}" href="{{ route('post.profile.saya') }}">Profile Saya</a>
+                    </li>
+                @endauth
+            </ul>
+
+            {{-- Informasi User & Tombol Login/Logout Kanan --}}
+            <div class="d-flex align-items-center gap-3">
+                @auth
+                    <span class="text-light small">
+                        Halo, <strong>{{ Auth::user()->name }}</strong>
+                    </span>
+
+                    <form action="{{ route('logout') }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            Logout
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-3">
+                        Login
+                    </a>
+                @endauth
+            </div>
+        </div>
     </div>
 </nav>

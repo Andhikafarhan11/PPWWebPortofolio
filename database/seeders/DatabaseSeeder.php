@@ -14,7 +14,16 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Akun dengan role 'admin'
+        // 1. Akun Admin Default & Contoh
+        User::firstOrCreate(
+            ['email' => 'admin@portfolio.test'],
+            [
+                'name'     => 'Admin Portfolio',
+                'password' => Hash::make('password123'),
+                'role'     => 'admin',
+            ]
+        );
+
         User::updateOrCreate(
             ['email' => 'admin@example.com'],
             [
@@ -191,5 +200,11 @@ class DatabaseSeeder extends Seeder
 
             $project->technologies()->sync($techIds);
         }
+
+        // 6. Seed Data Skills & Demo Projects
+        $this->call([
+            SkillSeeder::class,
+            DemoProjectSeeder::class,
+        ]);
     }
 }

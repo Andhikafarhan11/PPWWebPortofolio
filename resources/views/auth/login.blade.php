@@ -26,6 +26,9 @@
             <input id="email" type="email" name="email" value="{{ old('email') }}" 
                    class="form-control @error('email') is-invalid @enderror" 
                    placeholder="admin@example.com" required autofocus autocomplete="username">
+            @error('email')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
         </div>
 
         {{-- Input Password --}}
@@ -34,6 +37,9 @@
             <input id="password" type="password" name="password" 
                    class="form-control @error('password') is-invalid @enderror" 
                    placeholder="••••••••" required autocomplete="current-password">
+            @error('password')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
         </div>
 
         {{-- Remember Me & Forgot Password --}}

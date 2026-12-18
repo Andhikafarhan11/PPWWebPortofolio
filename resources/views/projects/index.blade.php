@@ -6,10 +6,12 @@
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Daftar Project Portofolio</h2>
-        <div>
-            <a href="{{ route('projects.trash') }}" class="btn btn-warning me-2">Lihat Sampah</a>
-            <a href="{{ route('projects.create') }}" class="btn btn-success">+ Tambah Project Baru</a>
-        </div>
+        @if(auth()->check() && auth()->user()->role === 'admin')
+            <div>
+                <a href="{{ route('projects.trash') }}" class="btn btn-warning me-2">Lihat Sampah</a>
+                <a href="{{ route('projects.create') }}" class="btn btn-success">+ Tambah Project Baru</a>
+            </div>
+        @endif
     </div>
 
     {{-- Penampil Pesan Flash Notifikasi --}}
@@ -25,7 +27,7 @@
             <form action="{{ route('projects.index') }}" method="GET">
                 <div class="row g-2 align-items-center">
                     {{-- 1. Input Search --}}
-                    <div class="col-md-3">
+                    <div class="{{ (auth()->check() && auth()->user()->role === 'admin') ? 'col-md-3' : 'col-md-5' }}">
                         <input type="text" name="search" class="form-control" 
                                placeholder="Cari judul / deskripsi..." 
                                value="{{ request('search') }}">
@@ -48,7 +50,7 @@
                         <select name="technology" class="form-select">
                             <option value="">Semua Teknologi</option>
                             @foreach ($technologies as $tech)
-                                <option value="{{ $tech->slug }}" @selected(request('technology') === $tech->slug)>
+                                <option value="{{ $tech->slug }}" @selected((request('technology') ?: request('tag')) === $tech->slug)>
                                     {{ $tech->name }}
                                 </option>
                             @endforeach
@@ -56,13 +58,15 @@
                     </div>
 
                     {{-- 4. LATIHAN 4: Dropdown Filter Status Admin --}}
-                    <div class="col-md-2">
-                        <select name="status" class="form-select">
-                            <option value="">Semua Status</option>
-                            <option value="published" @selected(request('status') === 'published')>Published</option>
-                            <option value="draft" @selected(request('status') === 'draft')>Draft</option>
-                        </select>
-                    </div>
+                    @if(auth()->check() && auth()->user()->role === 'admin')
+                        <div class="col-md-2">
+                            <select name="status" class="form-select">
+                                <option value="">Semua Status</option>
+                                <option value="published" @selected(request('status') === 'published')>Published</option>
+                                <option value="draft" @selected(request('status') === 'draft')>Draft</option>
+                            </select>
+                        </div>
+                    @endif
 
                     {{-- 5. LATIHAN 2: Dropdown Sorting (Termasuk project_date) --}}
                     <div class="col-md-2">
@@ -88,7 +92,7 @@
                             <strong>{{ $projects->total() }}</strong> hasil ditemukan
                         </span>
 
-                        @if(request()->anyFilled(['search', 'category', 'technology', 'status', 'sort']))
+                        @if(request()->anyFilled(['search', 'category', 'technology', 'tag', 'status', 'sort']))
                             <a href="{{ route('projects.index', ['per_page' => request('per_page')]) }}" class="btn btn-sm btn-outline-danger">
                                 Reset Filter
                             </a>
@@ -98,10 +102,10 @@
                     <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
                         <label for="per_page" class="small text-muted text-nowrap mb-0">Tampilkan:</label>
                         <select name="per_page" id="per_page" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit();">
-                            <option value="5" @selected(request('per_page') == 5)>5 data per halaman</option>
+                            <option value="6" @selected(request('per_page', 6) == 6)>6 data per halaman</option>
                             <option value="9" @selected(request('per_page') == 9)>9 data per halaman</option>
-                            <option value="10" @selected(request('per_page', 10) == 10)>10 data per halaman</option>
-                            <option value="25" @selected(request('per_page') == 25)>25 data per halaman</option>
+                            <option value="12" @selected(request('per_page') == 12)>12 data per halaman</option>
+                            <option value="24" @selected(request('per_page') == 24)>24 data per halaman</option>
                         </select>
                     </div>
                 </div>
@@ -168,15 +172,17 @@
                             {{-- Baris Tombol Aksi Cepat --}}
                             <div class="action-buttons mt-2 d-flex gap-2">
                                 <a href="{{ route('projects.show', $project->id) }}" class="btn btn-info text-white">Detail</a>
-                                <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-warning text-white">Edit</a>
-                                
-                                <form action="{{ route('projects.destroy', $project->id) }}" 
-                                      method="POST" 
-                                      onsubmit="return confirm('Apakah Anda yakin ingin memindahkan project ini ke sampah?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger">Hapus</button>
-                                </form>
+                                @if(auth()->check() && auth()->user()->role === 'admin')
+                                    <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-warning text-white">Edit</a>
+                                    
+                                    <form action="{{ route('projects.destroy', $project->id) }}" 
+                                          method="POST" 
+                                          onsubmit="return confirm('Apakah Anda yakin ingin memindahkan project ini ke sampah?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger">Hapus</button>
+                                    </form>
+                                @endif
                             </div>
                         </div>
                         <div class="card-footer text-muted small bg-white border-top-0 d-flex justify-content-between">

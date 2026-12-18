@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Project;
 use App\Models\Category;
 use App\Models\Technology;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -13,7 +14,13 @@ class ProjectController extends Controller
 {
     public function index(Request $request)
     {
+        $isAdmin = auth()->check() && auth()->user()->role === 'admin';
+        $techSlug = $request->technology ?: $request->tag;
+
         $query = Project::with(['category', 'technologies'])
+            ->when(!$isAdmin, function ($q) {
+                $q->where('status', 'published');
+            })
             ->when($request->search, function ($q, $search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('judul', 'like', '%' . $search . '%')
@@ -27,10 +34,10 @@ class ProjectController extends Controller
                         ->orWhere('kategori', 'like', '%' . str_replace('-', ' ', $categorySlug) . '%');
                 });
             })
-            ->when($request->technology, function ($q, $techSlug) {
-                $q->whereHas('technologies', fn($w) => $w->where('slug', $techSlug));
+            ->when($techSlug, function ($q, $slug) {
+                $q->whereHas('technologies', fn($w) => $w->where('slug', $slug));
             })
-            ->when($request->status, function ($q, $status) {
+            ->when($isAdmin && $request->status, function ($q, $status) {
                 $q->where('status', $status);
             });
 
@@ -52,11 +59,13 @@ class ProjectController extends Controller
                 break;
         }
 
-        $perPage = in_array((int) $request->per_page, [5, 9, 10, 25]) ? (int) $request->per_page : 10;
+        $perPage = in_array((int) $request->per_page, [5, 6, 9, 10, 12, 24, 25]) ? (int) $request->per_page : 6;
 
         $projects = $query->paginate($perPage)->withQueryString();
 
-        $categories = Category::orderBy('name')->get();
+        $categories = Cache::remember('portfolio.categories', 3600, fn () =>
+            Category::orderBy('name')->get()
+        );
         $technologies = Technology::orderBy('name')->get();
 
         return view('projects.index', compact('projects', 'categories', 'technologies'));
@@ -90,6 +99,12 @@ class ProjectController extends Controller
             'technologies'      => 'nullable|array',
             'technologies.*'    => 'exists:technologies,id',
         ], [
+            'judul.required'       => 'Judul project wajib diisi.',
+            'judul.min'            => 'Judul project minimal 5 karakter.',
+            'judul.max'            => 'Judul project maksimal 255 karakter.',
+            'deskripsi.required'   => 'Deskripsi project wajib diisi.',
+            'deskripsi.min'        => 'Deskripsi project minimal 10 karakter.',
+            'tautan.url'           => 'Tautan project harus berupa URL yang valid (contoh: https://...).',
             'thumbnail.image'      => 'File thumbnail harus berupa gambar (bukan dokumen/PDF).',
             'thumbnail.mimes'      => 'Format thumbnail harus berupa: jpg, jpeg, png, atau webp.',
             'thumbnail.max'        => 'Ukuran file thumbnail maksimal 2 MB (2048 KB).',
@@ -125,6 +140,9 @@ class ProjectController extends Controller
             ->orWhere('slug', $id)
             ->firstOrFail();
 
+        $isAdmin = auth()->check() && auth()->user()->role === 'admin';
+        abort_if(!$isAdmin && $project->status !== 'published', 404);
+
         return view('projects.show', compact('project'));
     }
 
@@ -151,6 +169,12 @@ class ProjectController extends Controller
             'technologies'      => 'nullable|array',
             'technologies.*'    => 'exists:technologies,id',
         ], [
+            'judul.required'       => 'Judul project wajib diisi.',
+            'judul.min'            => 'Judul project minimal 5 karakter.',
+            'judul.max'            => 'Judul project maksimal 255 karakter.',
+            'deskripsi.required'   => 'Deskripsi project wajib diisi.',
+            'deskripsi.min'        => 'Deskripsi project minimal 10 karakter.',
+            'tautan.url'           => 'Tautan project harus berupa URL yang valid (contoh: https://...).',
             'thumbnail.image'      => 'File thumbnail harus berupa gambar (bukan dokumen/PDF).',
             'thumbnail.mimes'      => 'Format thumbnail harus berupa: jpg, jpeg, png, atau webp.',
             'thumbnail.max'        => 'Ukuran file thumbnail maksimal 2 MB (2048 KB).',

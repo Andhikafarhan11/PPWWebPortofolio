@@ -20,6 +20,10 @@
                         {{ __('Projects') }}
                     </x-nav-link>
 
+                    <x-nav-link :href="route('post.categories.index')" :active="request()->routeIs('post.categories.*')">
+                        {{ __('Categories') }}
+                    </x-nav-link>
+
                     <x-nav-link :href="route('post.contacts.index')" :active="request()->routeIs('post.contacts.*')">
                         {{ __('Messages') }}
                     </x-nav-link>
@@ -85,6 +89,10 @@
 
             <x-responsive-nav-link :href="route('projects.index')" :active="request()->routeIs('projects.*')">
                 {{ __('Projects') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('post.categories.index')" :active="request()->routeIs('post.categories.*')">
+                {{ __('Categories') }}
             </x-responsive-nav-link>
 
             <x-responsive-nav-link :href="route('post.contacts.index')" :active="request()->routeIs('post.contacts.*')">

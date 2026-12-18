@@ -13,11 +13,11 @@ return new class extends Migration
     {
     Schema::create('projects', function (Blueprint $table) {
         $table->id();
-        $table->string('judul', 200);               // Judul project
-        $table->string('kategori', 100)->nullable();  // Kategori / teknologi
-        $table->mediumText('deskripsi');              // Deskripsi detail project
-        $table->string('gambar')->nullable();         // File/URL foto project
-        $table->string('tautan')->nullable();         // Link GitHub / Demo (opsional)
+        $table->string('judul', 200);               
+        $table->string('kategori', 100)->nullable();  
+        $table->mediumText('deskripsi');              
+        $table->string('gambar')->nullable();         
+        $table->string('tautan')->nullable();         
         $table->timestamps();
     });
     }
