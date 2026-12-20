@@ -205,4 +205,4 @@ erDiagram
 
 ## Video UAS 
 
-Link video demo: <isi-setelah-unggah>
+Link video demo: (https://drive.google.com/file/d/1sFjsEr93HVURSy5NthJl4mmwsVBKm1GD/view?usp=drive_link) 
